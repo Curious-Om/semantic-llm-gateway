@@ -7,6 +7,7 @@ from app.metrics import collector
 from app.models import QueryRequest, QueryResponse
 from app.providers.base import ProviderError
 from app.services import InferencePipeline
+from app.services.health import check_health
 
 from app.services.logging_config import log_event
 
@@ -24,6 +25,13 @@ def root():
 @router.get("/metrics")
 def get_metrics():
 	return collector.snapshot()
+
+
+@router.get("/health")
+def health():
+	result = check_health()
+	return result
+
 
 
 @router.post("/query", response_model=QueryResponse)
