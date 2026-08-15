@@ -21,6 +21,12 @@ class Settings:
 		self.gemini_max_output_tokens = int(os.getenv("GEMINI_MAX_OUTPUT_TOKENS", "256"))
 		self.similarity_threshold = float(os.getenv("SIMILARITY_THRESHOLD", "0.85"))
 		self.cache_namespace = os.getenv("CACHE_NAMESPACE", "semantic-llm-gateway")
+		self.active_provider = os.getenv("ACTIVE_PROVIDER", "gemini")
+		self.provider_retry_max_attempts = int(os.getenv("PROVIDER_RETRY_MAX_ATTEMPTS", "3"))
+		self.provider_retry_base_delay_seconds = float(os.getenv("PROVIDER_RETRY_BASE_DELAY_SECONDS", "1.0"))
+		self.cache_ttl_seconds = float(os.getenv("CACHE_TTL_SECONDS", "86400"))
+		self.normalize_strip_punctuation = os.getenv("NORMALIZE_STRIP_PUNCTUATION", "false").lower() in {"1", "true", "yes", "on"}
+
 
 
 settings = Settings()

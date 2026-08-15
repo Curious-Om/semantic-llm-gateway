@@ -1,11 +1,9 @@
 import logging
-import math
 from typing import Optional
 
 from sentence_transformers import SentenceTransformer
 
 from app.config import settings
-
 
 logger = logging.getLogger(__name__)
 _MODEL: Optional[SentenceTransformer] = None
@@ -42,10 +40,3 @@ def embed_text(text: str) -> list[float]:
 	# Encode a single sentence and normalize embeddings for cosine similarity.
 	embedding = _MODEL.encode([text], normalize_embeddings=True)
 	return embedding[0].tolist()
-
-
-def cosine_similarity(left: list[float], right: list[float]) -> float:
-	if not left or not right or len(left) != len(right):
-		return 0.0
-	dot = sum(l * r for l, r in zip(left, right))
-	return dot
