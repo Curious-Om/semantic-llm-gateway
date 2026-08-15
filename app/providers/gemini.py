@@ -87,5 +87,7 @@ class GeminiProvider(Provider):
 			logger.exception("Failed to parse Gemini response")
 			raise ProviderError("Failed to parse Gemini response") from exc
 
-		logger.info("Gemini request success")
+		from app.services.logging_config import log_event
+
+		log_event("gemini_request_success")
 		return answer

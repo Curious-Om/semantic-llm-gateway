@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from app.config import settings
+from app.services.logging_config import log_event
 from app.services.normalization import normalize
 from app.cache.exact import ExactCache
 from app.cache.semantic import SemanticCache
@@ -51,16 +52,22 @@ class InferencePipeline:
 		10. Return result.
 		"""
 		# Step 1: Accept request question
+		log_event("request_received", question=question)
 
 		# Step 2: Request Normalization
 		normalized_question = normalize(question)
+		log_event("normalization_complete", original_question=question, normalized_question=normalized_question)
 
 		# Step 3: Exact Cache Lookup
 		exact_entry = self.exact_cache.get(normalized_question)
-		if exact_entry is not None:
+		is_exact_hit = exact_entry is not None
+		log_event("exact_cache_lookup", hit=is_exact_hit)
+
+		if is_exact_hit and exact_entry is not None:
 			# Milestone 3 Hook (Exact Cache Hit)
 			if on_event_callback:
 				on_event_callback("exact_hit", normalized_question=normalized_question)
+			log_event("request_completed", cache_hit="exact", source="cache", similarity_score=1.0)
 			return PipelineResult(
 				answer=exact_entry.answer,
 				cache_hit="exact",
@@ -73,7 +80,10 @@ class InferencePipeline:
 
 		# Step 5: Semantic Cache Lookup
 		semantic_entry, score = self.semantic_cache.search(embedding)
-		if semantic_entry is not None and score >= settings.similarity_threshold:
+		is_semantic_hit = semantic_entry is not None and score >= settings.similarity_threshold
+		log_event("semantic_cache_lookup", hit=is_semantic_hit, similarity_score=score)
+
+		if is_semantic_hit and semantic_entry is not None:
 			# Optimization: Write to exact cache for future identical hits
 			exact_entry_from_semantic = CacheEntry(
 				question=question,
@@ -89,6 +99,7 @@ class InferencePipeline:
 			if on_event_callback:
 				on_event_callback("semantic_hit", normalized_question=normalized_question, score=score)
 
+			log_event("request_completed", cache_hit="semantic", source="cache", similarity_score=score)
 			return PipelineResult(
 				answer=semantic_entry.answer,
 				cache_hit="semantic",
@@ -99,6 +110,7 @@ class InferencePipeline:
 		# Step 6: Provider Router (on cache miss)
 		provider = get_provider()
 		provider_name = settings.active_provider
+		log_event("provider_request", provider=provider_name)
 
 		# Step 7: Provider Inference (with retry)
 		answer = provider.generate(question)
@@ -121,12 +133,14 @@ class InferencePipeline:
 
 		# 8b: Persist to Semantic Cache
 		self.semantic_cache.save(question, answer, embedding)
+		log_event("cache_persistence", exact=True, semantic=True)
 
 		# Milestone 3 Hook (Provider Inference / Cache Miss)
 		if on_event_callback:
 			on_event_callback("cache_miss", provider=provider_name)
 
 		# Step 10: Return Result
+		log_event("request_completed", cache_hit="none", source="llm", provider_used=provider_name, similarity_score=score)
 		return PipelineResult(
 			answer=answer,
 			cache_hit="none",

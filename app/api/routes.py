@@ -7,6 +7,8 @@ from app.models import QueryRequest, QueryResponse
 from app.providers.base import ProviderError
 from app.services import InferencePipeline
 
+from app.services.logging_config import log_event
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
@@ -20,14 +22,14 @@ def root():
 
 @router.post("/query", response_model=QueryResponse)
 def query(request: QueryRequest) -> QueryResponse:
-	logger.info("Incoming question: %s", request.question)
+	log_event("incoming_request", question=request.question)
 	try:
 		result = pipeline.run_query(request.question)
 	except EmbeddingModelError as exc:
-		logger.error("Embedding model error: %s", exc)
+		log_event("embedding_error", level="ERROR", error=str(exc))
 		raise HTTPException(status_code=500, detail=str(exc)) from exc
 	except ProviderError as exc:
-		logger.error("Provider error: %s", exc)
+		log_event("provider_error", level="ERROR", error=str(exc))
 		raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 	is_cache_hit = result.cache_hit in ("exact", "semantic")

@@ -6,6 +6,7 @@ from app.cache.storage import CacheStorage
 from app.config import settings
 from app.embeddings import cosine_similarity
 from app.models import CacheEntry
+from app.services.logging_config import log_event
 
 logger = logging.getLogger(__name__)
 
@@ -72,20 +73,14 @@ class SemanticCache:
 		if expired_count > 0 or best_index >= 0:
 			self._storage.set_all(key, valid_raw_entries)
 
-		if self._storage.is_redis_available:
-			logger.info(
-				"Redis cache lookup complete: entries_scanned=%s expired_purged=%s best_score=%.4f",
-				len(raw_entries),
-				expired_count,
-				best_score,
-			)
-		else:
-			logger.info(
-				"Memory cache lookup complete: entries_scanned=%s expired_purged=%s best_score=%.4f",
-				len(raw_entries),
-				expired_count,
-				best_score,
-			)
+		storage_type = "redis" if self._storage.is_redis_available else "memory"
+		log_event(
+			"semantic_cache_scan_complete",
+			storage=storage_type,
+			entries_scanned=len(raw_entries),
+			expired_purged=expired_count,
+			best_score=best_score,
+		)
 
 		return best_entry, best_score
 
