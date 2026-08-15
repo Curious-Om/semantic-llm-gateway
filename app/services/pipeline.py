@@ -1,3 +1,4 @@
+import logging
 import time
 from dataclasses import dataclass
 from typing import Optional
@@ -51,6 +52,10 @@ class InferencePipeline:
 		9. Milestone 3 hook point.
 		10. Return result.
 		"""
+		_logger = logging.getLogger(__name__)
+		request_start = time.time()
+		from app.metrics import collector
+
 		# Step 1: Accept request question
 		log_event("request_received", question=question)
 
@@ -67,7 +72,13 @@ class InferencePipeline:
 			# Milestone 3 Hook (Exact Cache Hit)
 			if on_event_callback:
 				on_event_callback("exact_hit", normalized_question=normalized_question)
+			elapsed_ms = (time.time() - request_start) * 1000
 			log_event("request_completed", cache_hit="exact", source="cache", similarity_score=1.0)
+			try:
+				collector.record_cache_result(layer="exact", hit=True)
+				collector.record_request(success=True, latency_ms=elapsed_ms)
+			except Exception:
+				_logger.debug("Metrics recording error", exc_info=True)
 			return PipelineResult(
 				answer=exact_entry.answer,
 				cache_hit="exact",
@@ -99,7 +110,13 @@ class InferencePipeline:
 			if on_event_callback:
 				on_event_callback("semantic_hit", normalized_question=normalized_question, score=score)
 
+			elapsed_ms = (time.time() - request_start) * 1000
 			log_event("request_completed", cache_hit="semantic", source="cache", similarity_score=score)
+			try:
+				collector.record_cache_result(layer="semantic", hit=True)
+				collector.record_request(success=True, latency_ms=elapsed_ms)
+			except Exception:
+				_logger.debug("Metrics recording error", exc_info=True)
 			return PipelineResult(
 				answer=semantic_entry.answer,
 				cache_hit="semantic",
@@ -113,7 +130,22 @@ class InferencePipeline:
 		log_event("provider_request", provider=provider_name)
 
 		# Step 7: Provider Inference (with retry)
-		answer = provider.generate(question)
+		provider_start = time.time()
+		provider_success = False
+		try:
+			answer = provider.generate(question)
+			provider_success = True
+		except Exception:
+			elapsed_ms = (time.time() - request_start) * 1000
+			provider_latency_ms = (time.time() - provider_start) * 1000
+			try:
+				collector.record_cache_result(layer="semantic", hit=False)
+				collector.record_provider_call(provider=provider_name, latency_ms=provider_latency_ms, success=False, retries=0)
+				collector.record_request(success=False, latency_ms=elapsed_ms)
+			except Exception:
+				_logger.debug("Metrics recording error", exc_info=True)
+			raise
+		provider_latency_ms = (time.time() - provider_start) * 1000
 
 		# Step 8: Cache Persistence (both exact and semantic caches)
 		# 8a: Persist to Exact Cache
@@ -140,7 +172,14 @@ class InferencePipeline:
 			on_event_callback("cache_miss", provider=provider_name)
 
 		# Step 10: Return Result
+		elapsed_ms = (time.time() - request_start) * 1000
 		log_event("request_completed", cache_hit="none", source="llm", provider_used=provider_name, similarity_score=score)
+		try:
+			collector.record_cache_result(layer="semantic", hit=False)
+			collector.record_provider_call(provider=provider_name, latency_ms=provider_latency_ms, success=True, retries=0)
+			collector.record_request(success=True, latency_ms=elapsed_ms)
+		except Exception:
+			_logger.debug("Metrics recording error", exc_info=True)
 		return PipelineResult(
 			answer=answer,
 			cache_hit="none",

@@ -58,5 +58,10 @@ def execute_with_retry(
 				exc,
 				delay,
 			)
+			try:
+				from app.services.logging_config import log_event
+				log_event("provider_retry", attempt=attempt, max_attempts=max_attempts, delay_seconds=delay, error=str(exc))
+			except Exception:
+				pass
 			time.sleep(delay)
 			attempt += 1
