@@ -3,6 +3,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from app.embeddings import EmbeddingModelError
+from app.metrics import collector
 from app.models import QueryRequest, QueryResponse
 from app.providers.base import ProviderError
 from app.services import InferencePipeline
@@ -18,6 +19,11 @@ pipeline = InferencePipeline()
 @router.get("/")
 def root():
 	return {"message": "Semantic LLM Gateway Running"}
+
+
+@router.get("/metrics")
+def get_metrics():
+	return collector.snapshot()
 
 
 @router.post("/query", response_model=QueryResponse)
