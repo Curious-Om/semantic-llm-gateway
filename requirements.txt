@@ -4,3 +4,5 @@ python-dotenv
 sentence-transformers
 torch
 redis
+pytest
+httpx
