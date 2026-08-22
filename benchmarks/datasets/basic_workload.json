@@ -1,0 +1,102 @@
+[
+  {
+    "prompt": "What is an LLM inference gateway?",
+    "category": "unique"
+  },
+  {
+    "prompt": "Explain the concept of semantic caching.",
+    "category": "unique"
+  },
+  {
+    "prompt": "What is an LLM inference gateway?",
+    "category": "repeated"
+  },
+  {
+    "prompt": "How does request normalization improve cache efficiency?",
+    "category": "unique"
+  },
+  {
+    "prompt": "Explain the concept of semantic caching.",
+    "category": "repeated"
+  },
+  {
+    "prompt": "What is a large language model inference gateway?",
+    "category": "similar"
+  },
+  {
+    "prompt": "Describe what semantic caching means.",
+    "category": "similar"
+  },
+  {
+    "prompt": "What are the benefits of using a mock provider for benchmarking?",
+    "category": "unique"
+  },
+  {
+    "prompt": "How does cosine similarity work for embedding comparison?",
+    "category": "unique"
+  },
+  {
+    "prompt": "What is an LLM inference gateway?",
+    "category": "repeated"
+  },
+  {
+    "prompt": "How does request normalization improve cache efficiency?",
+    "category": "repeated"
+  },
+  {
+    "prompt": "Can you explain what semantic caching is?",
+    "category": "similar"
+  },
+  {
+    "prompt": "What is the purpose of an LLM gateway for inference?",
+    "category": "similar"
+  },
+  {
+    "prompt": "What is exponential backoff in retry strategies?",
+    "category": "unique"
+  },
+  {
+    "prompt": "How does the exact cache differ from semantic cache?",
+    "category": "unique"
+  },
+  {
+    "prompt": "How does cosine similarity work for embedding comparison?",
+    "category": "repeated"
+  },
+  {
+    "prompt": "Explain how request normalization makes caching more effective.",
+    "category": "similar"
+  },
+  {
+    "prompt": "What are the benefits of using a mock provider for benchmarking?",
+    "category": "repeated"
+  },
+  {
+    "prompt": "What role does cosine similarity play in comparing embeddings?",
+    "category": "similar"
+  },
+  {
+    "prompt": "Describe the differences between exact caching and semantic caching.",
+    "category": "similar"
+  },
+  {
+    "prompt": "What is the role of observability in an inference gateway?",
+    "category": "unique"
+  },
+  {
+    "prompt": "How does exponential backoff work when retrying API calls?",
+    "category": "similar"
+  },
+  {
+    "prompt": "What is exponential backoff in retry strategies?",
+    "category": "repeated"
+  },
+  {
+    "prompt": "How does the exact cache differ from semantic cache?",
+    "category": "repeated"
+  },
+  {
+    "prompt": "What is the role of observability in an inference gateway?",
+    "category": "repeated"
+  }
+]
