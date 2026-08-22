@@ -20,7 +20,7 @@
     "category": "repeated"
   },
   {
-    "prompt": "What is a large language model inference gateway?",
+    "prompt": "What exactly is an LLM inference gateway?",
     "category": "similar"
   },
   {
@@ -56,7 +56,7 @@
     "category": "unique"
   },
   {
-    "prompt": "How does the exact cache differ from semantic cache?",
+    "prompt": "What are the security implications of an LLM gateway?",
     "category": "unique"
   },
   {
@@ -76,7 +76,7 @@
     "category": "similar"
   },
   {
-    "prompt": "Describe the differences between exact caching and semantic caching.",
+    "prompt": "Can you explain the security risks associated with LLM gateways?",
     "category": "similar"
   },
   {
@@ -92,7 +92,7 @@
     "category": "repeated"
   },
   {
-    "prompt": "How does the exact cache differ from semantic cache?",
+    "prompt": "What are the security implications of an LLM gateway?",
     "category": "repeated"
   },
   {

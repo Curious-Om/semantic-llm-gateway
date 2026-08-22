@@ -1,0 +1,62 @@
+{
+  "benchmark_configuration": {
+    "base_url": "http://127.0.0.1:8000",
+    "dataset": "basic_workload.json",
+    "provider": "mock",
+    "similarity_threshold": "0.85",
+    "cost_per_call_assumption": 0.0005
+  },
+  "timestamp": "2026-08-22T11:44:20+0530",
+  "results": {
+    "performance": {
+      "total_requests": 25,
+      "successful_requests": 25,
+      "failed_requests": 0,
+      "avg_latency_ms": 37.66,
+      "min_latency_ms": 2.528,
+      "max_latency_ms": 375.897,
+      "throughput_rps": 26.55
+    },
+    "cache_efficiency": {
+      "exact_cache_hits": 9,
+      "semantic_cache_hits": 8,
+      "cache_misses": 8,
+      "total_cache_lookups": 25,
+      "cache_hit_rate": 0.68
+    },
+    "provider_usage": {
+      "provider_calls": 8,
+      "provider_calls_avoided": 17
+    },
+    "optimization": {
+      "cost_per_call_assumption": 0.0005,
+      "estimated_cost_without_cache": 0.0125,
+      "estimated_cost_with_cache": 0.004,
+      "estimated_cost_reduction": 0.0085,
+      "cost_reduction_percentage": 68.0
+    },
+    "category_breakdown": {
+      "repeated": {
+        "total": 9,
+        "cache_hits": 9,
+        "cache_misses": 0,
+        "hit_rate": 1.0,
+        "avg_latency_ms": 14.359
+      },
+      "similar": {
+        "total": 8,
+        "cache_hits": 8,
+        "cache_misses": 0,
+        "hit_rate": 1.0,
+        "avg_latency_ms": 28.83
+      },
+      "unique": {
+        "total": 8,
+        "cache_hits": 0,
+        "cache_misses": 8,
+        "hit_rate": 0.0,
+        "avg_latency_ms": 72.703
+      }
+    }
+  }
+}

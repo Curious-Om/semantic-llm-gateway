@@ -123,7 +123,9 @@ Submit a prompt to the gateway.
 
 ## Benchmarks
 
-> *TODO: Benchmarking framework, dataset driver, and performance report generator will be completed in Milestone 4 (Benchmarking & Evaluation). Baseline results will be committed to `benchmarks/reports/`.*
+The gateway's performance baseline and cache efficiency are evaluated using a deterministic workload dataset.
+
+Read the latest baseline performance report: [Baseline Benchmark Report](benchmarks/reports/baseline.md)
 
 ---
 
