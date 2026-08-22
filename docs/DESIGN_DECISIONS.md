@@ -43,3 +43,8 @@ Implementation-level decisions and granular technical trade-offs made during dev
 - **ADR for Exponential Backoff Retry Parameters**: Retry attempt bounds and delay curves for provider HTTP retries (Milestone 2).
 - **ADR for In-Memory Metrics Synchronization**: Lock mechanisms and thread safety for `/metrics` aggregate storage (Milestone 3).
 - **ADR for Benchmark Workload Category Distribution**: Exact query ratios for repeated vs. paraphrase vs. unique workload evaluation (Milestone 4).
+
+### Notable Deviations from Original Architecture (Milestones 2-4)
+- **API Exception Handling:** While the API module strictly delegates orchestration to the Inference Pipeline, it directly imports EmbeddingModelError and ProviderError from lower modules to accurately map business exceptions to HTTP 500/502 status codes. This violates a strict interpretation of "Never Depends On: Providers, Embeddings" but is necessary for robust HTTP semantics.
+- **Semantic Cache Redis Schema:** Instead of mapping individual vector entries to unique Redis keys, SemanticCache currently persists all semantic entries as a single JSON list under the global key (settings.cache_namespace:entries). This allows O(1) retrieval of the entire dataset for linear cosine similarity scanning, but restricts horizontal scaling of the cache.
+- **Metrics Synchronization:** The in-memory metrics collector utilizes thread-safe locking during updates and snapshots, avoiding race conditions in Uvicorn's concurrent request environment without needing a separate Redis instance for simple metric aggregation.
